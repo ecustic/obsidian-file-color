@@ -1,11 +1,5 @@
-import { styled } from 'config/styles';
+import React, { ButtonHTMLAttributes } from 'react'
 
-export const Button = styled('button')({
-  display: 'inline-flex',
-  justifyContent: 'center',
-  alignItems: 'center',
-
-  '.svg-icon + *': {
-    marginLeft: '8px',
-  },
-})
+export const Button = (props: ButtonHTMLAttributes<HTMLButtonElement>) => (
+  <button {...props} className="file-color-settings-button" />
+)

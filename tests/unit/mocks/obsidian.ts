@@ -11,9 +11,10 @@ const registerHandler = (events: MockEvents, name: string, handler: EventHandler
 }
 
 export const debounce = <T extends (...args: Array<unknown>) => unknown>(fn: T) => {
-  return function debounced(this: unknown, ...args: Parameters<T>) {
+  function debounced(this: unknown, ...args: Parameters<T>) {
     return fn.apply(this, args)
   }
+  return Object.assign(debounced, { cancel: vi.fn() })
 }
 
 export class Plugin {
@@ -83,13 +84,16 @@ export type App = ReturnType<typeof createMockPluginApp>
 
 export const createMockFile = (path: string): TAbstractFile => ({ path })
 
-export const createMockFileExplorer = (paths: Array<string>) => ({
-  view: {
-    fileItems: Object.fromEntries(
-      paths.map((path) => [path, { el: document.createElement('div') }])
-    ),
-  },
-})
+export const createMockFileExplorer = (paths: Array<string>, root: HTMLElement | ShadowRoot = document.body) => {
+  const containerEl = root.ownerDocument.createElement('div')
+  root.appendChild(containerEl)
+  const fileItems = Object.fromEntries(paths.map((path) => {
+    const el = root.ownerDocument.createElement('div')
+    containerEl.appendChild(el)
+    return [path, { el }]
+  }))
+  return { view: { containerEl, fileItems } }
+}
 
 export const createMockPluginApp = () => {
   const workspaceEvents: MockEvents = {}

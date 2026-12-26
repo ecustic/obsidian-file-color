@@ -1,21 +1,25 @@
-import React from 'react'
+import React, { CSSProperties, useLayoutEffect, useRef, useSyncExternalStore } from 'react'
 import { useFile } from 'hooks/useFile'
 import { useModal } from 'hooks/useModal'
 import { usePlugin } from 'hooks/usePlugin'
-import { Color } from './Color'
-import { ColorCell } from './ColorCell'
-import { ColorGrid } from './ColorGrid'
-import { ColorName } from './ColorName'
 
 export const SetColorModalContent = () => {
   const plugin = usePlugin()
-  const { path } = useFile()
+  const palette = useSyncExternalStore(plugin.subscribeToPalette, plugin.getPalette)
+  const picker = useRef<HTMLDivElement>(null)
+  const target = useFile()
   const modal = useModal()
-  const selectedColor = plugin.settings.fileColors.find(
-    (file) => file.path === path
+  const assignment = plugin.settings.fileColors.find(
+    (file) => file.path === target.path
   )?.color
+  const selectedColor = palette.find((color) => color.id === assignment)?.id
+
+  useLayoutEffect(() => {
+    if (picker.current) return plugin.styles.attach(picker.current)
+  }, [plugin])
 
   const handleSelectColor = (color: string | undefined) => {
+    const { path } = target
     const fileIndex = plugin.settings.fileColors.findIndex(
       (file) => file.path === path
     )
@@ -44,20 +48,20 @@ export const SetColorModalContent = () => {
   }
 
   return (
-    <ColorGrid>
-      <ColorCell onClick={() => handleSelectColor(undefined)}>
-        <Color selected={!selectedColor} />
-        <ColorName>None</ColorName>
-      </ColorCell>
-      {plugin.settings.palette.map((color) => (
-        <ColorCell key={color.id} onClick={() => handleSelectColor(color.id)}>
-          <Color
-            selected={selectedColor === color.id}
-            className={`file-color-color-${color.id}`}
+    <div className="file-color-picker" ref={picker}>
+      <div className="file-color-picker-cell" onClick={() => handleSelectColor(undefined)}>
+        <div className={`file-color-picker-swatch${!selectedColor ? ' is-selected' : ''}`} />
+        <small className="file-color-picker-name">None</small>
+      </div>
+      {palette.map((color) => (
+        <div className="file-color-picker-cell" key={color.id} onClick={() => handleSelectColor(color.id)}>
+          <div
+            className={`file-color-picker-swatch${selectedColor === color.id ? ' is-selected' : ''}`}
+            style={{ '--file-color-color': color.value } as CSSProperties}
           />
-          <ColorName>{color.name}</ColorName>
-        </ColorCell>
+          <small className="file-color-picker-name">{color.name}</small>
+        </div>
       ))}
-    </ColorGrid>
+    </div>
   )
 }

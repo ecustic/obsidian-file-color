@@ -7,21 +7,41 @@ import { SettingsPanel } from 'modules/SettingsPanel'
 
 export class FileColorSettingTab extends PluginSettingTab {
   plugin: FileColorPlugin
-  root: Root
+  private root?: Root
+  private releaseStyles?: () => void
+  private visible = false
 
   constructor(app: App, plugin: FileColorPlugin) {
     super(app, plugin)
     this.plugin = plugin
-    this.root = createRoot(this.containerEl)
   }
 
   display(): void {
+    this.visible = true
+    this.root ??= createRoot(this.containerEl)
     this.root.render(
       <React.StrictMode>
         <PluginContext.Provider value={this.plugin}>
-          <SettingsPanel />
+          <SettingsPanel panelRef={(element) => {
+            this.releaseStyles?.()
+            this.releaseStyles = element && this.visible
+              ? this.plugin.styles.attach(element)
+              : undefined
+          }} />
         </PluginContext.Provider>
       </React.StrictMode>
     )
+  }
+
+  hide(): void {
+    this.visible = false
+    this.releaseStyles?.()
+    this.releaseStyles = undefined
+  }
+
+  dispose(): void {
+    this.hide()
+    this.root?.unmount()
+    this.root = undefined
   }
 }
