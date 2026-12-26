@@ -3,7 +3,7 @@ import { AddCircleIcon } from 'components/icons/AddCircleIcon'
 import { TrashIcon } from 'components/icons/TrashIcon'
 import { usePlugin } from 'hooks/usePlugin'
 import { nanoid } from 'nanoid'
-import React, { useEffect, useState } from 'react'
+import React, { Ref, useEffect, useState } from 'react'
 import type { FileColorPluginSettings } from 'settings'
 import {
   SettingItem,
@@ -12,12 +12,10 @@ import {
   SettingItemInfo,
   SettingItemDescription
 } from 'components/SettingItem'
-import { SettingItemControlFull } from './SettingItemControlFull'
-import { WideTextInput } from './WideTextInput'
 
 type Color = FileColorPluginSettings['palette'][number]
 
-export const SettingsPanel = () => {
+export const SettingsPanel = ({ panelRef }: { panelRef?: Ref<HTMLDivElement> }) => {
   const plugin = usePlugin()
   const [palette, setPalette] = useState<FileColorPluginSettings['palette']>(
     plugin.settings.palette
@@ -53,7 +51,7 @@ export const SettingsPanel = () => {
     )
   }, [plugin, palette])
 
-  const onRemoveColor = (color: Color, colorIndex: number) => {
+  const onRemoveColor = (color: Color) => {
     setPalette(palette.filter((paletteColor) => paletteColor.id !== color.id))
   }
 
@@ -91,13 +89,7 @@ export const SettingsPanel = () => {
   }
 
   const onSave = () => {
-    plugin.settings.palette = palette
-    plugin.settings.fileColors = plugin.settings.fileColors.filter(
-      (fileColor) => palette.find((color) => fileColor.color === color.id)
-    )
-    plugin.saveSettings()
-    plugin.generateColorStyles()
-    plugin.applyColorStyles()
+    plugin.updatePalette(palette)
     setChanged(false)
   }
 
@@ -121,36 +113,37 @@ export const SettingsPanel = () => {
   }
 
   return (
-    <div className="file-color-settings-panel">
+    <div className="file-color-settings-panel" ref={panelRef}>
       <h2>Palette</h2>
       {palette.length < 1 && <span>No colors in the palette</span>}
-      {palette.map((color, colorIndex) => (
+      {palette.map((color) => (
         <SettingItem key={color.id}>
-          <SettingItemControlFull>
+          <SettingItemControl className="file-color-settings-control-full">
             <input
               type="color"
               value={color.value}
               onChange={(e) => onColorValueChange(color, e.target.value)}
             />
-            <WideTextInput
+            <input
+              className="file-color-settings-name"
               type="text"
               placeholder="Color name"
               value={color.name}
               onChange={(e) => onColorNameChange(color, e.target.value)}
             />
-            <Button onClick={() => onRemoveColor(color, colorIndex)}>
+            <Button onClick={() => onRemoveColor(color)}>
               <TrashIcon />
             </Button>
-          </SettingItemControlFull>
+          </SettingItemControl>
         </SettingItem>
       ))}
       <SettingItem>
-        <SettingItemControlFull>
+        <SettingItemControl className="file-color-settings-control-full">
           <Button onClick={onAddColor}>
             <AddCircleIcon />
             <span>Add Color</span>
           </Button>
-        </SettingItemControlFull>
+        </SettingItemControl>
       </SettingItem>
       {changed && (
         <SettingItem className="file-color-settings-save">

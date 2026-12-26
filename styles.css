@@ -1,27 +1,75 @@
-/* TEXT COLORING, NO CASCADE */
-.workspace-leaf-content[data-type="file-explorer"] .nav-files-container .file-color-file.file-color-type-text > .nav-folder-title,
-.workspace-leaf-content[data-type="file-explorer"] .nav-files-container .file-color-file.file-color-type-text > .nav-file-title
-{
+.file-color-file,
+.file-color-picker,
+.file-color-settings-panel {
+  --file-color-css-loaded: 1;
+}
+
+.file-color-file.file-color-type-text > .nav-folder-title,
+.file-color-file.file-color-type-text > .nav-file-title,
+.file-color-file.file-color-type-text.file-color-cascade .nav-folder-title,
+.file-color-file.file-color-type-text.file-color-cascade .nav-file-title {
   color: var(--file-color-color);
 }
 
-/* TEXT COLORING, WITH CASCADE */
-.workspace-leaf-content[data-type="file-explorer"] .nav-files-container .file-color-file.file-color-type-text.file-color-cascade .nav-folder-title,
-.workspace-leaf-content[data-type="file-explorer"] .nav-files-container .file-color-file.file-color-type-text.file-color-cascade .nav-file-title
-{
-  color: var(--file-color-color);
-}
-
-/* BACKGROUND COLORING, NO CASCADE */
-.workspace-leaf-content[data-type="file-explorer"] .nav-files-container .file-color-file.file-color-type-background > .nav-folder-title,
-.workspace-leaf-content[data-type="file-explorer"] .nav-files-container .file-color-file.file-color-type-background > .nav-file-title
-{
+.file-color-file.file-color-type-background > .nav-folder-title,
+.file-color-file.file-color-type-background > .nav-file-title,
+.file-color-file.file-color-type-background.file-color-cascade .nav-folder-title,
+.file-color-file.file-color-type-background.file-color-cascade .nav-file-title {
   background-color: color-mix(in srgb, var(--file-color-color) 15%, transparent);
 }
 
-/* BACKGROUND COLORING, WITH CASCADE */
-.workspace-leaf-content[data-type="file-explorer"] .nav-files-container .file-color-file.file-color-type-background.file-color-cascade .nav-folder-title,
-.workspace-leaf-content[data-type="file-explorer"] .nav-files-container .file-color-file.file-color-type-background.file-color-cascade .nav-file-title
-{
-  background-color: color-mix(in srgb, var(--file-color-color) 15%, transparent);
+.file-color-picker {
+  --file-color-color: transparent;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  place-items: center;
+}
+
+.file-color-picker-cell {
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  margin: 16px;
+  align-items: center;
+  justify-content: center;
+}
+
+.file-color-picker-swatch {
+  display: block;
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  border-style: solid;
+  border-radius: 32px;
+  border-color: var(--color-base-40);
+  background-color: var(--file-color-color);
+}
+
+.file-color-picker-swatch.is-selected {
+  border-color: var(--color-base-70);
+}
+
+.file-color-picker-name {
+  display: block;
+  text-align: center;
+  margin-top: 12px;
+}
+
+.file-color-settings-panel .file-color-settings-control-full {
+  justify-content: space-between;
+}
+
+.file-color-settings-panel .file-color-settings-name {
+  display: flex;
+  flex: 1;
+}
+
+.file-color-settings-panel .file-color-settings-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.file-color-settings-button .svg-icon + * {
+  margin-left: 8px;
 }

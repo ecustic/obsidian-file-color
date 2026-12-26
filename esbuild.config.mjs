@@ -12,11 +12,6 @@ if you want to view the source, please visit the github repository of this plugi
 
 const prod = process.argv[2] === 'production'
 
-const replaceGoober = async (path, encoding) => {
-  let contents = await readFile(path, encoding)
-  return contents.replace(/_goober/g, 'fileColorPluginGooberStyles')
-}
-
 esbuild
   .build({
     banner: {
@@ -49,14 +44,17 @@ esbuild
     outfile: 'main.js',
     plugins: [
       {
-        name: 'replacer',
+        name: 'plugin-stylesheet',
         setup(build) {
-          build.onLoad({ filter: /goober/ }, async ({ path }) => {
-            return {
-              contents: await replaceGoober(path, 'utf-8'),
-              loader: 'tsx',
-            }
-          })
+          build.onResolve({ filter: /styles\.css\?raw$/ }, () => ({
+            path: 'styles.css',
+            namespace: 'plugin-stylesheet',
+          }))
+          build.onLoad({ filter: /.*/, namespace: 'plugin-stylesheet' }, async () => ({
+            contents: await readFile('styles.css', 'utf8'),
+            loader: 'text',
+            watchFiles: ['styles.css'],
+          }))
         },
       },
     ],

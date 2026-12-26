@@ -12,7 +12,11 @@ export class SetColorModal extends Modal {
   file: TAbstractFile
   root?: Root;
 
-  constructor(plugin: FileColorPlugin, file: TAbstractFile) {
+  constructor(
+    plugin: FileColorPlugin,
+    file: TAbstractFile,
+    private onClosed: (modal: SetColorModal) => void
+  ) {
     super(plugin.app)
     this.plugin = plugin
     this.file = file
@@ -36,5 +40,7 @@ export class SetColorModal extends Modal {
 
   onClose(): void {
     this.root?.unmount();
+    this.root = undefined
+    this.onClosed(this)
   }
 }

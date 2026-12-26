@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event'
 import { PluginContext } from 'hooks/usePlugin'
 import { SettingsPanel } from 'modules/SettingsPanel'
 import { createPluginHarness } from './fixtures/plugin'
+import { createMockFileExplorer } from './mocks/obsidian'
 
 vi.mock('nanoid', () => ({ nanoid: () => 'new-color' }))
 
@@ -37,7 +38,7 @@ describe('SettingsPanel', () => {
 
   it('saves palette changes and prunes file colors without a palette entry', async () => {
     const user = userEvent.setup()
-    const { plugin } = createPluginHarness({
+    const { app, plugin } = createPluginHarness({
       palette: [{ id: 'red', name: 'Red', value: '#ff0000' }],
       fileColors: [
         { path: 'Red.md', color: 'red' },
@@ -45,6 +46,8 @@ describe('SettingsPanel', () => {
       ],
     })
 
+    const explorer = createMockFileExplorer(['Red.md', 'Missing.md'])
+    app.workspace.fileExplorers.push(explorer)
     renderSettingsPanel(plugin)
     await user.clear(screen.getByPlaceholderText('Color name'))
     await user.type(screen.getByPlaceholderText('Color name'), 'Ruby')
@@ -55,9 +58,8 @@ describe('SettingsPanel', () => {
     ])
     expect(plugin.settings.fileColors).toEqual([{ path: 'Red.md', color: 'red' }])
     expect(plugin.saveData).toHaveBeenCalledWith(plugin.settings)
-    expect(document.querySelector('#fileColorPluginStyles')).toHaveTextContent(
-      '.file-color-color-red { --file-color-color: #ff0000; }'
-    )
+    expect(explorer.view.fileItems['Red.md'].el.style.getPropertyValue('--file-color-color')).toBe('#ff0000')
+    expect(explorer.view.fileItems['Missing.md'].el).not.toHaveClass('file-color-file')
     expect(screen.queryByText('You have unsaved palette changes.')).not.toBeInTheDocument()
   })
 

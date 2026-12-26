@@ -1,8 +1,14 @@
-import { vi } from 'vitest'
+import { afterEach, vi } from 'vitest'
 import { FileColorPlugin } from 'plugin/FileColorPlugin'
 import type { FileColorPluginSettings } from 'settings'
 import { defaultSettings } from 'settings'
 import { createMockPluginApp } from '../mocks/obsidian'
+
+const plugins = new Set<FileColorPlugin>()
+afterEach(() => {
+  for (const plugin of plugins) plugin.onunload()
+  plugins.clear()
+})
 
 export const createSettings = (
   settings: Partial<FileColorPluginSettings> = {}
@@ -20,6 +26,7 @@ export const createPluginHarness = (
 ) => {
   const app = createMockPluginApp()
   const plugin = new FileColorPlugin(app as never, {} as never)
+  plugins.add(plugin)
   plugin.settings = createSettings(settings)
   plugin.loadData = vi.fn(async () => savedData)
   plugin.saveData = vi.fn(async () => undefined)
